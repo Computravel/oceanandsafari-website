@@ -3,6 +3,8 @@ import { Playfair_Display, Jost } from "next/font/google";
 import "./globals.css";
 import "./mobile.css";
 import WhatsAppButton from "@/app/components/WhatsAppButton";
+import JsonLd from "@/app/components/JsonLd";
+import { organizationSchema } from "@/app/lib/jsonld";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -40,6 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${playfair.variable} ${jost.variable}`}>
+        <JsonLd data={organizationSchema()} />
         {children}
           <WhatsAppButton />
       </body>

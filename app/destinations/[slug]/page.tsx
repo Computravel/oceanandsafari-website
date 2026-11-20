@@ -8,6 +8,8 @@ import { linkMark } from "@/app/components/portableTextComponents";
 import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
+import JsonLd from "@/app/components/JsonLd";
+import { breadcrumbList } from "@/app/lib/jsonld";
 
 export const revalidate = 30;
 
@@ -55,6 +57,16 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
 
   return (
     <main style={{ fontFamily: "var(--font-jost), sans-serif", background: "var(--pearl)" }}>
+
+      <JsonLd
+        data={breadcrumbList([
+          { name: "Destinations", path: "/destinations" },
+          ...(destination.parent
+            ? [{ name: destination.parent.name, path: `/destinations/${destination.parent.slug?.current}` }]
+            : []),
+          { name: destination.name, path: `/destinations/${destination.slug?.current}` },
+        ])}
+      />
 
       <SiteNav />
 

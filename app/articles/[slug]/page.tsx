@@ -8,6 +8,8 @@ import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import JsonLd from "@/app/components/JsonLd";
+import { articleSchema, breadcrumbList } from "@/app/lib/jsonld";
 
 export const revalidate = 30;
 
@@ -47,8 +49,26 @@ export default async function ArticlePage({
     return null;
   };
 
+  const articlePath = `/articles/${article.slug?.current}`;
+
   return (
     <main style={{ fontFamily: "var(--font-jost), sans-serif", background: "var(--pearl)" }}>
+      <JsonLd
+        data={articleSchema({
+          title: article.title,
+          seoDescription: article.seoDescription,
+          excerpt: article.excerpt,
+          heroImageUrl: article.heroImage ? urlFor(article.heroImage).width(1200).url() : null,
+          publishedAt: article.publishedAt,
+          path: articlePath,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbList([
+          { name: "Journal", path: "/articles" },
+          { name: article.title, path: articlePath },
+        ])}
+      />
       <SiteNav />
 
       <div style={{ position: "relative", background: "var(--abyss)", height: "60vh", overflow: "hidden" }}>

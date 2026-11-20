@@ -3,19 +3,47 @@ import { PortableText } from "@portabletext/react";
 import EnquiryForm from "@/app/components/EnquiryForm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import ExperienceGallery from "@/app/components/ExperienceGallery";
 import { linkMark } from "@/app/components/portableTextComponents";
 import SpecialOfferCard from "@/app/components/SpecialOfferCard";
 import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
+import JsonLd from "@/app/components/JsonLd";
+import { touristTripSchema, breadcrumbList } from "@/app/lib/jsonld";
 
+// Maps an experience's category to the category page it lists under, for
+// both the schema.org breadcrumb below. Coastal/rail/wellness/golf all
+// surface under Unique Journeys — see app/unique-journeys/page.tsx.
+const CATEGORY_BREADCRUMB: Record<string, { name: string; path: string }> = {
+  safari: { name: "African Safaris", path: "/african-safaris" },
+  island: { name: "Ocean Islands", path: "/ocean-islands" },
+  cruise: { name: "Luxury Cruises", path: "/luxury-cruises" },
+  coastal: { name: "Unique Journeys", path: "/unique-journeys" },
+  rail: { name: "Unique Journeys", path: "/unique-journeys" },
+  wellness: { name: "Unique Journeys", path: "/unique-journeys" },
+  golf: { name: "Unique Journeys", path: "/unique-journeys" },
+};
 
 export const revalidate = 10;
 
 export async function generateStaticParams() {
   const slugs = await getExperienceSlugs();
   return slugs.map((s: { slug: string }) => ({ slug: s.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const experience = await getExperience(slug);
+  return {
+    title: experience?.seoTitle || (experience ? `${experience.title} | Ocean & Safari` : "Ocean & Safari"),
+    description: experience?.seoDescription || "",
+  };
 }
 
 export default async function ExperiencePage({
@@ -28,8 +56,28 @@ export default async function ExperiencePage({
 
   if (!experience) notFound();
 
+  const breadcrumb = CATEGORY_BREADCRUMB[experience.category];
+
   return (
     <main style={{ fontFamily: "var(--font-jost), sans-serif", background: "var(--pearl)" }}>
+
+      <JsonLd
+        data={touristTripSchema({
+          title: experience.title,
+          seoDescription: experience.seoDescription,
+          heroImageUrl: experience.heroImage ? urlFor(experience.heroImage).width(1200).url() : null,
+          category: experience.category,
+          destination: experience.destination,
+          priceFrom: experience.priceFrom,
+          path: `/experiences/${experience.slug?.current}`,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbList([
+          ...(breadcrumb ? [breadcrumb] : []),
+          { name: experience.title, path: `/experiences/${experience.slug?.current}` },
+        ])}
+      />
 
       {/* ── NAVIGATION ── */}
       <SiteNav ctaHref="#enquire-form" ctaLabel="Enquire Now" />
