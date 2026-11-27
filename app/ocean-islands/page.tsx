@@ -1,6 +1,15 @@
+import { pageMetadata } from "@/app/lib/seo";
 import CategoryPage from "@/app/components/CategoryPage";
 
 export const revalidate = 30;
+
+export const metadata = pageMetadata({
+  title: "Luxury Maldives, Mauritius & Seychelles Holidays | Ocean & Safari",
+  description:
+    "Overwater villas, private-island resorts and honeymoon escapes across the Maldives, Mauritius, Seychelles and Zanzibar, with exclusive offers arranged by Ocean & Safari.",
+  path: "/ocean-islands",
+  image: "/maldives.jpg",
+});
 
 export default function OceanIslandsPage() {
   return (

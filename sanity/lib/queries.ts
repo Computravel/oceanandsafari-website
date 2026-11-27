@@ -176,7 +176,8 @@ async function getCurrentSpecialsFor(refId: string) {
 export async function getExperienceSlugs() {
   return client.fetch(`
     *[_type == "experience" && published == true] {
-      "slug": slug.current
+      "slug": slug.current,
+      _updatedAt
     }
   `, {}, options)
 }
@@ -205,6 +206,7 @@ export async function getArticle(slug: string) {
         }
       },
       publishedAt,
+      _updatedAt,
       seoTitle,
       seoDescription,
       slug,
@@ -294,7 +296,8 @@ async function resolveRelatedExperiences(ids: string[] | undefined) {
 export async function getArticleSlugs() {
   return client.fetch(`
     *[_type == "article" && published == true] {
-      "slug": slug.current
+      "slug": slug.current,
+      _updatedAt
     }
   `, {}, options)
 }
@@ -424,7 +427,8 @@ export async function getDestination(slug: string) {
 export async function getDestinationSlugs() {
   return client.fetch(`
     *[_type == "destination" && published == true] {
-      "slug": slug.current
+      "slug": slug.current,
+      _updatedAt
     }
   `, {}, options)
 }
@@ -529,7 +533,8 @@ export async function getLodge(slug: string) {
 export async function getLodgeSlugs() {
   return client.fetch(`
     *[_type == "lodge" && published == true] {
-      "slug": slug.current
+      "slug": slug.current,
+      _updatedAt
     }
   `, {}, options)
 }
@@ -599,7 +604,8 @@ export async function getResort(slug: string) {
 export async function getResortSlugs() {
   return client.fetch(`
     *[_type == "resort" && published == true] {
-      "slug": slug.current
+      "slug": slug.current,
+      _updatedAt
     }
   `, {}, options)
 }
@@ -685,7 +691,8 @@ export async function getCruiseLine(slug: string) {
 export async function getCruiseLineSlugs() {
   return client.fetch(`
     *[_type == "cruiseLine" && published == true] {
-      "slug": slug.current
+      "slug": slug.current,
+      _updatedAt
     }
   `, {}, options)
 }
@@ -794,7 +801,8 @@ export async function getBeachcomberSpecial(identity: string) {
 export async function getBeachcomberSpecialIdentities() {
   return writeClient.fetch(`
     *[_type == "beachcomberSpecial" && isHidden != true && defined(beachcomberIdentity)] {
-      "identity": beachcomberIdentity
+      "identity": beachcomberIdentity,
+      _updatedAt
     }
   `, {}, options)
 }

@@ -9,6 +9,7 @@ import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 10;
 
@@ -136,10 +137,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const lodge = await getLodge(slug);
-  return {
+  return pageMetadata({
     title: lodge?.seoTitle || `${lodge?.name} | Ocean & Safari`,
     description: lodge?.seoDescription || `Discover ${lodge?.name}, a luxury safari lodge in ${lodge?.region || lodge?.country || "Africa"}.`,
-  };
+    path: `/safari-lodges/${slug}`,
+    image: lodge?.heroImage ? urlFor(lodge.heroImage).width(1200).height(630).fit("crop").auto("format").url() : null,
+  });
 }
 
 export default async function LodgePage({

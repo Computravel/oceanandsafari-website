@@ -4,7 +4,7 @@ import "./globals.css";
 import "./mobile.css";
 import WhatsAppButton from "@/app/components/WhatsAppButton";
 import JsonLd from "@/app/components/JsonLd";
-import { organizationSchema } from "@/app/lib/jsonld";
+import { organizationSchema, websiteSchema, SITE_URL } from "@/app/lib/jsonld";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -21,6 +21,9 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
+  // Lets relative canonical / Open Graph URLs resolve to absolute ones.
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Ocean & Safari",
   title: "Ocean & Safari | Luxury Travel Specialists",
   description:
     "Bespoke ocean island holidays, African safaris and luxury cruises. Your journey begins the moment you enquire.",
@@ -43,6 +46,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${playfair.variable} ${jost.variable}`}>
         <JsonLd data={organizationSchema()} />
+        <JsonLd data={websiteSchema()} />
         {children}
           <WhatsAppButton />
       </body>

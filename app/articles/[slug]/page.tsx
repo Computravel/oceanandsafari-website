@@ -8,6 +8,7 @@ import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 import JsonLd from "@/app/components/JsonLd";
 import { articleSchema, breadcrumbList } from "@/app/lib/jsonld";
 
@@ -25,10 +26,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
-  return {
-    title: article?.seoTitle || article?.title || "Ocean & Safari Journal",
+  return pageMetadata({
+    title: article?.seoTitle || (article ? `${article.title.trim()} | Ocean & Safari` : "Ocean & Safari Journal"),
     description: article?.seoDescription || article?.excerpt || "",
-  };
+    path: `/articles/${slug}`,
+    image: article?.heroImage ? urlFor(article.heroImage).width(1200).height(630).fit("crop").auto("format").url() : null,
+    type: "article",
+  });
 }
 
 export default async function ArticlePage({
@@ -60,6 +64,7 @@ export default async function ArticlePage({
           excerpt: article.excerpt,
           heroImageUrl: article.heroImage ? urlFor(article.heroImage).width(1200).url() : null,
           publishedAt: article.publishedAt,
+          updatedAt: article._updatedAt,
           path: articlePath,
         })}
       />

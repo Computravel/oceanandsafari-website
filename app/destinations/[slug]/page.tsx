@@ -3,6 +3,7 @@ import { PortableText } from "@portabletext/react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 import ExperienceGallery from "@/app/components/ExperienceGallery";
 import { linkMark } from "@/app/components/portableTextComponents";
 import SiteNav from "@/app/components/SiteNav";
@@ -21,10 +22,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const destination = await getDestination(slug);
-  return {
+  return pageMetadata({
     title: destination?.seoTitle || `${destination?.name} | Ocean & Safari`,
     description: destination?.seoDescription || `Luxury travel experiences in ${destination?.name}`,
-  };
+    path: `/destinations/${slug}`,
+    image: destination?.heroImage ? urlFor(destination.heroImage).width(1200).height(630).fit("crop").auto("format").url() : null,
+  });
 }
 
 const portableTextComponents = {

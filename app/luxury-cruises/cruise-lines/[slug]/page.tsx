@@ -8,6 +8,7 @@ import { linkMark } from "@/app/components/portableTextComponents";
 import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 10;
 
@@ -179,10 +180,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const cruiseLine = await getCruiseLine(slug);
-  return {
+  return pageMetadata({
     title: cruiseLine?.seoTitle || (cruiseLine ? `${cruiseLine.name} | Ocean & Safari` : "Cruise Line | Ocean & Safari"),
     description: cruiseLine?.seoDescription || (cruiseLine ? `Discover ${cruiseLine.name}, a luxury cruise line featured by Ocean & Safari.` : undefined),
-  };
+    path: `/luxury-cruises/cruise-lines/${slug}`,
+  });
 }
 
 export default async function CruiseLinePage({

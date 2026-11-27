@@ -3,13 +3,15 @@ import { sanityThumb } from "@/app/lib/sanityImage";
 import Link from "next/link";
 import SiteNav from "@/app/components/SiteNav";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 30;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Safari Lodges & Reserves | Ocean & Safari",
   description: "Discover our curated collection of luxury safari lodges and private reserves across Africa.",
-};
+  path: "/safari-lodges",
+});
 
 const ACCOMMODATION_STYLE_LABELS: Record<string, string> = {
   "luxury-tented": "Luxury Tented Camp",

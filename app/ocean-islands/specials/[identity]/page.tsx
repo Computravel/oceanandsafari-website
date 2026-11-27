@@ -6,6 +6,7 @@ import SiteNav from "@/app/components/SiteNav";
 import { urlFor } from "@/sanity/lib/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 10;
 
@@ -21,10 +22,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ identity: string }> }): Promise<Metadata> {
   const { identity } = await params;
   const special = await getBeachcomberSpecial(identity);
-  return {
+  return pageMetadata({
     title: special ? `${special.title} | Ocean & Safari` : "Special Offer | Ocean & Safari",
     description: special ? `Limited-time offer at ${special.hotelName || special.title}.` : undefined,
-  };
+    path: `/ocean-islands/specials/${identity}`,
+  });
 }
 
 export default async function BeachcomberSpecialPage({

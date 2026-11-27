@@ -4,6 +4,7 @@ import EnquiryForm from "@/app/components/EnquiryForm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 import ExperienceGallery from "@/app/components/ExperienceGallery";
 import { linkMark } from "@/app/components/portableTextComponents";
 import SpecialOfferCard from "@/app/components/SpecialOfferCard";
@@ -40,10 +41,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const experience = await getExperience(slug);
-  return {
+  return pageMetadata({
     title: experience?.seoTitle || (experience ? `${experience.title} | Ocean & Safari` : "Ocean & Safari"),
     description: experience?.seoDescription || "",
-  };
+    path: `/experiences/${slug}`,
+    image: experience?.heroImage ? urlFor(experience.heroImage).width(1200).height(630).fit("crop").auto("format").url() : null,
+  });
 }
 
 export default async function ExperiencePage({
