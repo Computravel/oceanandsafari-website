@@ -2,14 +2,9 @@
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-1WD5JYB221";
 export const CONSENT_KEY = "os_consent_v1"; // "granted" | "denied"
 
-// GDPR / UK GDPR regions: analytics stays off until the visitor accepts.
-// Elsewhere (incl. South Africa) analytics runs by default and the banner
-// lets visitors decline. Advertising signals are off everywhere until accepted.
-const OPT_IN_REGIONS = [
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU",
-  "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL", "PT", "RO",
-  "SK", "SI", "ES", "SE", "GB", "CH",
-];
+// Opt-in everywhere (POPIA and GDPR alike): no analytics or advertising
+// cookies until the visitor clicks Accept. Before that, Consent Mode sends
+// only cookieless pings, which GA4 uses to model the missing traffic.
 
 /**
  * Inline bootstrap, run in <head> before gtag.js loads, so the consent
@@ -20,8 +15,7 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
 var denied = {ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'};
-gtag('consent','default', Object.assign({region:${JSON.stringify(OPT_IN_REGIONS)}, wait_for_update:500}, denied));
-gtag('consent','default', Object.assign({}, denied, {analytics_storage:'granted'}));
+gtag('consent','default', Object.assign({wait_for_update:500}, denied));
 try {
   var c = localStorage.getItem('${CONSENT_KEY}');
   if (c === 'granted') gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
