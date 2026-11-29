@@ -3,6 +3,7 @@ import { PortableText } from "@portabletext/react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 import ExperienceGallery from "@/app/components/ExperienceGallery";
 import { linkMark } from "@/app/components/portableTextComponents";
 import SiteNav from "@/app/components/SiteNav";
@@ -10,6 +11,7 @@ import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import JsonLd from "@/app/components/JsonLd";
 import { breadcrumbList } from "@/app/lib/jsonld";
+import { ApproxPrice } from "@/app/components/Visitor";
 
 export const revalidate = 30;
 
@@ -21,10 +23,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const destination = await getDestination(slug);
-  return {
+  return pageMetadata({
     title: destination?.seoTitle || `${destination?.name} | Ocean & Safari`,
     description: destination?.seoDescription || `Luxury travel experiences in ${destination?.name}`,
-  };
+    path: `/destinations/${slug}`,
+    image: destination?.heroImage ? urlFor(destination.heroImage).width(1200).height(630).fit("crop").auto("format").url() : null,
+  });
 }
 
 const portableTextComponents = {
@@ -223,7 +227,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
                       <div style={{ fontFamily: "var(--font-cormorant), serif", fontSize: "20px", color: "var(--charcoal)", marginBottom: "6px", lineHeight: 1.3 }}>{exp.title}</div>
                       <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "14px", color: "var(--muted)", marginBottom: "16px" }}>{exp.duration} nights · {exp.destination}</div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "14px", borderTop: "0.5px solid var(--border)", marginTop: "auto" }}>
-                        <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "16px", fontWeight: 500, color: "var(--gold-text)" }}>From R{exp.priceFrom?.toLocaleString()} <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 400 }}>pp</span></div>
+                        <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "16px", fontWeight: 500, color: "var(--gold-text)" }}>From R{exp.priceFrom?.toLocaleString()} <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 400 }}>pp</span><ApproxPrice zar={exp.priceFrom} /></div>
                         <span style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--pearl)", background: "var(--indigo)", padding: "8px 16px", borderRadius: "3px", fontWeight: 500 }}>View</span>
                       </div>
                     </div>

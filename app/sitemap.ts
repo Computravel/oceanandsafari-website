@@ -41,55 +41,65 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getBeachcomberSpecialIdentities(),
   ]);
 
-  const now = new Date();
+  type Row = { slug?: string; identity?: string; _updatedAt?: string };
+  const lastMod = (r: Row) => (r._updatedAt ? new Date(r._updatedAt) : undefined);
+
+  // Static/listing pages change whenever their content does, so use the most
+  // recent CMS edit rather than the build time (a uniform build timestamp
+  // teaches crawlers to ignore lastmod).
+  const all: Row[] = [...experiences, ...articles, ...destinations, ...lodges, ...resorts, ...cruiseLines, ...specials];
+  const newest = all.reduce<Date | undefined>((acc, r) => {
+    const d = lastMod(r);
+    return d && (!acc || d > acc) ? d : acc;
+  }, undefined);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${BASE_URL}${route.path}`,
-    lastModified: now,
+    lastModified: newest,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
 
   const dynamicEntries: MetadataRoute.Sitemap = [
-    ...experiences.map((e: { slug: string }) => ({
+    ...experiences.map((e: Row) => ({
       url: `${BASE_URL}/experiences/${e.slug}`,
-      lastModified: now,
+      lastModified: lastMod(e),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...articles.map((a: { slug: string }) => ({
+    ...articles.map((a: Row) => ({
       url: `${BASE_URL}/articles/${a.slug}`,
-      lastModified: now,
+      lastModified: lastMod(a),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...destinations.map((d: { slug: string }) => ({
+    ...destinations.map((d: Row) => ({
       url: `${BASE_URL}/destinations/${d.slug}`,
-      lastModified: now,
+      lastModified: lastMod(d),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...lodges.map((l: { slug: string }) => ({
+    ...lodges.map((l: Row) => ({
       url: `${BASE_URL}/safari-lodges/${l.slug}`,
-      lastModified: now,
+      lastModified: lastMod(l),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...resorts.map((r: { slug: string }) => ({
+    ...resorts.map((r: Row) => ({
       url: `${BASE_URL}/ocean-islands/resorts/${r.slug}`,
-      lastModified: now,
+      lastModified: lastMod(r),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...cruiseLines.map((c: { slug: string }) => ({
+    ...cruiseLines.map((c: Row) => ({
       url: `${BASE_URL}/luxury-cruises/cruise-lines/${c.slug}`,
-      lastModified: now,
+      lastModified: lastMod(c),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...specials.map((s: { identity: string }) => ({
+    ...specials.map((s: Row) => ({
       url: `${BASE_URL}/ocean-islands/specials/${s.identity}`,
-      lastModified: now,
+      lastModified: lastMod(s),
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),

@@ -1,15 +1,67 @@
 import { CONTACT } from "@/app/components/ContactDetails";
 
 export const SITE_URL = "https://www.oceanandsafari.com";
+const ORG_ID = `${SITE_URL}/#organization`;
+
+/** Sitewide WebSite schema, linked to the organisation by @id. */
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: "Ocean & Safari",
+    url: SITE_URL,
+    inLanguage: "en-ZA",
+    publisher: { "@id": ORG_ID },
+  };
+}
+
 
 /** Sitewide TravelAgency schema, rendered once in the root layout. */
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
+    "@id": ORG_ID,
     name: "Ocean & Safari",
+    alternateName: "Ocean & Safari by Computravel",
+    description:
+      "Cape Town-based luxury travel specialists designing bespoke Indian Ocean island holidays, African safaris, gorilla treks, luxury cruises and unique journeys for discerning travellers.",
     url: SITE_URL,
     logo: `${SITE_URL}/icon-512.png`,
+    image: `${SITE_URL}/maldives.jpg`,
+    priceRange: "$$$$",
+    currenciesAccepted: "ZAR",
+    // Entities generative engines use to decide what this agency is an
+    // authority on. Keep aligned with the site's actual product range.
+    knowsAbout: [
+      "Luxury African safaris",
+      "Mountain gorilla trekking in Rwanda and Uganda",
+      "Indian Ocean island holidays",
+      "Maldives, Mauritius and Seychelles luxury resorts",
+      "Luxury and expedition cruises",
+      "Honeymoons",
+      "Bespoke tailor-made travel",
+    ],
+    areaServed: [
+      { "@type": "Country", name: "South Africa" },
+      { "@type": "Place", name: "Worldwide" },
+    ],
+    founder: { "@type": "Person", name: "Lindsay Quail", jobTitle: "Founder & CEO" },
+    memberOf: {
+      "@type": "Organization",
+      name: "Association of Southern African Travel Agents (ASATA)",
+      url: "https://www.asata.co.za",
+    },
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "sales",
+        telephone: CONTACT.phone,
+        email: CONTACT.email,
+        availableLanguage: ["English"],
+      },
+    ],
     telephone: CONTACT.phone,
     email: CONTACT.email,
     address: {
@@ -83,11 +135,7 @@ export function touristTripSchema({
           url: `${SITE_URL}${path}`,
         }
       : undefined,
-    provider: {
-      "@type": "TravelAgency",
-      name: "Ocean & Safari",
-      url: SITE_URL,
-    },
+    provider: { "@id": ORG_ID },
   };
 }
 
@@ -97,6 +145,7 @@ interface ArticleInput {
   excerpt?: string | null;
   heroImageUrl?: string | null;
   publishedAt?: string | null;
+  updatedAt?: string | null;
   path: string;
 }
 
@@ -107,6 +156,7 @@ export function articleSchema({
   excerpt,
   heroImageUrl,
   publishedAt,
+  updatedAt,
   path,
 }: ArticleInput) {
   return {
@@ -116,9 +166,11 @@ export function articleSchema({
     description: seoDescription || excerpt || undefined,
     image: heroImageUrl ? [heroImageUrl] : undefined,
     datePublished: publishedAt || undefined,
-    author: { "@type": "Organization", name: "Ocean & Safari" },
+    dateModified: updatedAt || publishedAt || undefined,
+    author: { "@type": "Organization", "@id": ORG_ID, name: "Ocean & Safari", url: SITE_URL },
     publisher: {
       "@type": "Organization",
+      "@id": ORG_ID,
       name: "Ocean & Safari",
       logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` },
     },

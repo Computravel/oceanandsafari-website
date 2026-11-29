@@ -8,8 +8,10 @@ import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 import JsonLd from "@/app/components/JsonLd";
 import { articleSchema, breadcrumbList } from "@/app/lib/jsonld";
+import { ApproxPrice } from "@/app/components/Visitor";
 
 export const revalidate = 30;
 
@@ -25,10 +27,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
-  return {
-    title: article?.seoTitle || article?.title || "Ocean & Safari Journal",
+  return pageMetadata({
+    title: article?.seoTitle || (article ? `${article.title.trim()} | Ocean & Safari` : "Ocean & Safari Journal"),
     description: article?.seoDescription || article?.excerpt || "",
-  };
+    path: `/articles/${slug}`,
+    image: article?.heroImage ? urlFor(article.heroImage).width(1200).height(630).fit("crop").auto("format").url() : null,
+    type: "article",
+  });
 }
 
 export default async function ArticlePage({
@@ -60,6 +65,7 @@ export default async function ArticlePage({
           excerpt: article.excerpt,
           heroImageUrl: article.heroImage ? urlFor(article.heroImage).width(1200).url() : null,
           publishedAt: article.publishedAt,
+          updatedAt: article._updatedAt,
           path: articlePath,
         })}
       />
@@ -196,7 +202,7 @@ export default async function ArticlePage({
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "14px", borderTop: "0.5px solid var(--border)", marginTop: "auto" }}>
                         <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "16px", fontWeight: 500, color: "var(--gold-text)" }}>
-                          {exp.priceFrom ? <>From R{exp.priceFrom.toLocaleString()} <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 400 }}>pp</span></> : ""}
+                          {exp.priceFrom ? <>From R{exp.priceFrom.toLocaleString()} <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 400 }}>pp</span><ApproxPrice zar={exp.priceFrom} /></> : ""}
                         </div>
                         <span style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--pearl)", background: "var(--indigo)", padding: "8px 16px", borderRadius: "3px", fontWeight: 500 }}>View</span>
                       </div>

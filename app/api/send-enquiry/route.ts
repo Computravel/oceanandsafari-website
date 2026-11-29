@@ -3,15 +3,63 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Only links back to our own site are allowed into emails. */
+function siteUrl(value: unknown) {
+  const url = String(value ?? "");
+  return /^https:\/\/(www\.)?oceanandsafari\.com(\/|$)/.test(url) ? escapeHtml(url) : "";
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, phone, destination, message, experienceUrl } = await request.json();
+    const body = await request.json();
+    // Every value is user-supplied: escape before interpolating into HTML
+    // so a submission can't inject markup or links into our emails.
+    const field = (k: string, max = 2000) => escapeHtml(String(body?.[k] ?? "").slice(0, max));
+    const name = field("name", 200);
+    const email = String(body?.email ?? "").trim();
+    if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) {
+      return NextResponse.json({ success: false, error: "invalid email" }, { status: 400 });
+    }
+    const phone = field("phone", 50);
+    const destination = field("destination", 300);
+    const message = field("message").replace(/\r?\n/g, "<br>");
+    // Subjects are plain text, so use the raw (length-capped) values there.
+    const rawName = String(body?.name ?? "").slice(0, 200);
+    const rawDestination = String(body?.destination ?? "").slice(0, 300);
+    const experienceUrl = siteUrl(body?.experienceUrl);
+    const extraRows = [
+      ["Travelling from", field("travellingFrom", 100)],
+      ["Travel dates", field("travelDates", 200)],
+      ["Travellers", field("travellers", 100)],
+      ["Budget", field("budget", 100)],
+      ["Preferred contact", field("contactPreference", 50)],
+      ["Page", siteUrl(body?.pageUrl)],
+      ["Referrer", field("referrer", 500)],
+      ["Landing page", field("landingPage", 500)],
+      ["UTM", [field("utm_source", 100), field("utm_medium", 100), field("utm_campaign", 100)].filter(Boolean).join(" / ")],
+    ]
+      .filter(([, v]) => v)
+      .map(([k, v]) => `
+            <tr style="border-top: 0.5px solid #E0D8C8;">
+              <td style="padding: 10px 0; color: #9C8E7A;">${k}</td>
+              <td style="padding: 10px 0; color: #2C2420;">${v}</td>
+            </tr>`)
+      .join("");
 
     // Email to Lindsay
     await resend.emails.send({
       from: 'Ocean & Safari <enquiries@oceanandsafari.com>',
       to: 'lindsay@computravel.co.za',
-      subject: `New Experience Enquiry from ${name} — ${destination}`,
+      subject: `New Enquiry from ${rawName}${rawDestination ? ` — ${rawDestination}` : ""}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #0B1F3A; border-bottom: 2px solid #C9A84C; padding-bottom: 10px;">
@@ -44,6 +92,7 @@ export async function POST(request: NextRequest) {
               </td>
             </tr>
             ` : ''}
+            ${extraRows}
             <tr style="border-top: 0.5px solid #E0D8C8;">
               <td style="padding: 10px 0; color: #9C8E7A; vertical-align: top;">Message</td>
               <td style="padding: 10px 0; color: #2C2420; line-height: 1.6;">${message}</td>
@@ -62,7 +111,7 @@ export async function POST(request: NextRequest) {
     await resend.emails.send({
       from: 'Ocean & Safari <enquiries@oceanandsafari.com>',
       to: email,
-      subject: `Your enquiry about ${destination} — Ocean & Safari`,
+      subject: rawDestination ? `Your enquiry about ${rawDestination} — Ocean & Safari` : "Your enquiry — Ocean & Safari",
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 0 16px;">
 

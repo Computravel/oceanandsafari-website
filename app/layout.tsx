@@ -4,7 +4,11 @@ import "./globals.css";
 import "./mobile.css";
 import WhatsAppButton from "@/app/components/WhatsAppButton";
 import JsonLd from "@/app/components/JsonLd";
-import { organizationSchema } from "@/app/lib/jsonld";
+import { VisitorProvider } from "@/app/components/Visitor";
+import Analytics from "@/app/components/Analytics";
+import Script from "next/script";
+import { gaBootstrap } from "@/app/lib/analytics";
+import { organizationSchema, websiteSchema, SITE_URL } from "@/app/lib/jsonld";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -21,6 +25,9 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
+  // Lets relative canonical / Open Graph URLs resolve to absolute ones.
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Ocean & Safari",
   title: "Ocean & Safari | Luxury Travel Specialists",
   description:
     "Bespoke ocean island holidays, African safaris and luxury cruises. Your journey begins the moment you enquire.",
@@ -42,9 +49,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${playfair.variable} ${jost.variable}`}>
+        {/* Consent Mode defaults must run before gtag.js loads */}
+        <Script id="ga-bootstrap" strategy="beforeInteractive">{gaBootstrap}</Script>
         <JsonLd data={organizationSchema()} />
-        {children}
+        <JsonLd data={websiteSchema()} />
+        <VisitorProvider>
+          {children}
+        </VisitorProvider>
           <WhatsAppButton />
+        <Analytics />
       </body>
     </html>
   );

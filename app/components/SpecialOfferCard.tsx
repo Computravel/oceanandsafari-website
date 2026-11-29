@@ -1,4 +1,5 @@
 import { getCheapestPackage, formatZAR } from '@/app/lib/beachcomber/pricing'
+import { ApproxPrice } from '@/app/components/Visitor'
 
 interface CurrentSpecialPackage {
   orderIndex: number
@@ -86,6 +87,7 @@ export default function SpecialOfferCard({ special }: { special: CurrentSpecial 
             }}
           >
             {formatZAR(cheapest.pricePerPersonZARFrom)}
+            <ApproxPrice zar={cheapest.pricePerPersonZARFrom} style={{ display: 'block', fontFamily: 'var(--font-jost), sans-serif', fontSize: '14px', color: 'rgba(247,242,234,0.75)', marginTop: '4px' }} />
           </div>
           <div
             style={{

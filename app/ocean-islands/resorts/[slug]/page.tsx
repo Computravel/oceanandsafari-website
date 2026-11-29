@@ -7,6 +7,7 @@ import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 10;
 
@@ -81,10 +82,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const resort = await getResort(slug);
-  return {
+  return pageMetadata({
     title: resort ? `${resort.name} | Ocean & Safari` : "Resort | Ocean & Safari",
     description: resort ? `Discover ${resort.name}, a luxury resort in ${resort.location || "the Indian Ocean"}.` : undefined,
-  };
+    path: `/ocean-islands/resorts/${slug}`,
+  });
 }
 
 export default async function ResortPage({

@@ -8,6 +8,8 @@ import { linkMark } from "@/app/components/portableTextComponents";
 import SiteNav from "@/app/components/SiteNav";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
+import { ApproxPrice } from "@/app/components/Visitor";
 
 export const revalidate = 10;
 
@@ -179,10 +181,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const cruiseLine = await getCruiseLine(slug);
-  return {
+  return pageMetadata({
     title: cruiseLine?.seoTitle || (cruiseLine ? `${cruiseLine.name} | Ocean & Safari` : "Cruise Line | Ocean & Safari"),
     description: cruiseLine?.seoDescription || (cruiseLine ? `Discover ${cruiseLine.name}, a luxury cruise line featured by Ocean & Safari.` : undefined),
-  };
+    path: `/luxury-cruises/cruise-lines/${slug}`,
+  });
 }
 
 export default async function CruiseLinePage({
@@ -433,7 +436,7 @@ export default async function CruiseLinePage({
                         </div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "14px", borderTop: "0.5px solid var(--border)", marginTop: "auto" }}>
                           <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "16px", fontWeight: 500, color: "var(--gold-text)" }}>
-                            {exp.priceFrom ? <>From R{exp.priceFrom.toLocaleString()} <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 400 }}>pp</span></> : ""}
+                            {exp.priceFrom ? <>From R{exp.priceFrom.toLocaleString()} <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: 400 }}>pp</span><ApproxPrice zar={exp.priceFrom} /></> : ""}
                           </div>
                           <span style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--pearl)", background: "var(--indigo)", padding: "8px 16px", borderRadius: "3px", fontWeight: 500 }}>View</span>
                         </div>

@@ -6,13 +6,15 @@ import Link from "next/link";
 import SiteNav from "@/app/components/SiteNav";
 import ContactDetails from "@/app/components/ContactDetails";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 10;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About Us | Ocean & Safari Luxury Travel",
   description: "Meet the Ocean & Safari team — luxury travel specialists with decades of experience crafting extraordinary journeys across Africa and the Indian Ocean Islands.",
-};
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const consultants = await getConsultants();

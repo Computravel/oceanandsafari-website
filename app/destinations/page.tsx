@@ -1,9 +1,17 @@
+import { pageMetadata } from "@/app/lib/seo";
 import { getDestinations } from "@/sanity/lib/queries";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import Link from "next/link";
 import SiteNav from "@/app/components/SiteNav";
 
 export const revalidate = 30;
+
+export const metadata = pageMetadata({
+  title: "Luxury Travel Destinations | Ocean & Safari",
+  description:
+    "Explore our luxury destinations across the Indian Ocean islands, Southern and East Africa and Asia, with best times to visit and curated experiences in each.",
+  path: "/destinations",
+});
 
 const REGION_LABELS: Record<string, string> = {
   'indian-ocean-islands': 'Indian Ocean Islands',

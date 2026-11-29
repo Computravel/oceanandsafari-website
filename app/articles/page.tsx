@@ -1,8 +1,16 @@
+import { pageMetadata } from "@/app/lib/seo";
 import { getArticles } from "@/sanity/lib/queries";
 import SiteNav from "@/app/components/SiteNav";
 import ArticlesFilter from "@/app/components/ArticlesFilter";
 
 export const revalidate = 30;
+
+export const metadata = pageMetadata({
+  title: "Luxury Travel Guides & Journal | Ocean & Safari",
+  description:
+    "Expert destination guides, safari and cruise advice and insider luxury travel knowledge from the Ocean & Safari consultants.",
+  path: "/articles",
+});
 
 export default async function ArticlesPage() {
   const articles = await getArticles();

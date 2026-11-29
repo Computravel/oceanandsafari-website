@@ -3,13 +3,15 @@ import { sanityThumb } from "@/app/lib/sanityImage";
 import Link from "next/link";
 import SiteNav from "@/app/components/SiteNav";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/app/lib/seo";
 
 export const revalidate = 30;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cruise Lines | Ocean & Safari",
   description: "Discover our curated collection of luxury cruise lines, from ultra-luxury ocean voyages to expedition and river cruising.",
-};
+  path: "/luxury-cruises/cruise-lines",
+});
 
 const CATEGORY_LABELS: Record<string, string> = {
   luxury: "Luxury",
