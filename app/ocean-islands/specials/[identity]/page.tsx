@@ -1,6 +1,7 @@
 import { getBeachcomberSpecial, getBeachcomberSpecialIdentities } from "@/sanity/lib/queries";
 import { getCheapestPackage, formatZAR } from "@/app/lib/beachcomber/pricing";
 import EnquiryForm from "@/app/components/EnquiryForm";
+import { ApproxPrice } from "@/app/components/Visitor";
 import ExperienceGallery from "@/app/components/ExperienceGallery";
 import SiteNav from "@/app/components/SiteNav";
 import { urlFor } from "@/sanity/lib/image";
@@ -125,7 +126,7 @@ export default async function BeachcomberSpecialPage({
                   padding: "16px 0", borderBottom: "0.5px solid var(--border)", gap: "16px",
                 }}>
                   <span style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "16px", color: "var(--charcoal)" }}>{pkg.packageDesc}</span>
-                  <span style={{ fontFamily: "var(--font-cormorant), serif", fontSize: "22px", color: "var(--gold-text)", whiteSpace: "nowrap" }}>{formatZAR(pkg.pricePerPersonZARFrom)} <span style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "13px", color: "var(--muted)" }}>pp</span></span>
+                  <span style={{ fontFamily: "var(--font-cormorant), serif", fontSize: "22px", color: "var(--gold-text)", whiteSpace: "nowrap" }}>{formatZAR(pkg.pricePerPersonZARFrom)} <span style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "13px", color: "var(--muted)" }}>pp</span><ApproxPrice zar={pkg.pricePerPersonZARFrom} style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "13px" }} /></span>
                 </div>
               ))}
             </div>
@@ -200,7 +201,7 @@ export default async function BeachcomberSpecialPage({
             {cheapest && (
               <div style={{ background: "var(--abyss)", padding: "24px" }}>
                 <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "14px", letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(247,242,234,0.55)", marginBottom: "8px" }}>Special price from</div>
-                <div style={{ fontFamily: "var(--font-cormorant), serif", fontSize: "32px", color: "var(--gold)", lineHeight: 1.2 }}>{formatZAR(cheapest.pricePerPersonZARFrom)}</div>
+                <div style={{ fontFamily: "var(--font-cormorant), serif", fontSize: "32px", color: "var(--gold)", lineHeight: 1.2 }}>{formatZAR(cheapest.pricePerPersonZARFrom)}<ApproxPrice zar={cheapest.pricePerPersonZARFrom} style={{ display: "block", fontFamily: "var(--font-jost), sans-serif", fontSize: "15px", color: "rgba(247,242,234,0.75)", marginTop: "4px" }} /></div>
                 <div style={{ fontFamily: "var(--font-jost), sans-serif", fontSize: "13px", color: "rgba(247,242,234,0.6)", marginTop: "4px" }}>per person · {cheapest.packageDesc}</div>
               </div>
             )}

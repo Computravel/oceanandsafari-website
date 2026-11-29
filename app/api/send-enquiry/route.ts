@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
     const rawDestination = String(body?.destination ?? "").slice(0, 300);
     const experienceUrl = siteUrl(body?.experienceUrl);
     const extraRows = [
+      ["Travelling from", field("travellingFrom", 100)],
       ["Travel dates", field("travelDates", 200)],
       ["Travellers", field("travellers", 100)],
       ["Budget", field("budget", 100)],

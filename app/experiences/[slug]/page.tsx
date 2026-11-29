@@ -13,6 +13,7 @@ import { sanityThumb } from "@/app/lib/sanityImage";
 import { urlFor } from "@/sanity/lib/image";
 import JsonLd from "@/app/components/JsonLd";
 import { touristTripSchema, breadcrumbList } from "@/app/lib/jsonld";
+import { ApproxPrice } from "@/app/components/Visitor";
 
 // Maps an experience's category to the category page it lists under, for
 // both the schema.org breadcrumb below. Coastal/rail/wellness/golf all
@@ -620,7 +621,7 @@ export default async function ExperiencePage({
                     fontFamily: "var(--font-jost), sans-serif",
                     fontSize: "14px",
                     color: "rgba(247,242,234,0.55)",
-                  }}>per person</div>
+                  }}>per person<ApproxPrice zar={experience.priceFrom} style={{ display: "block", marginTop: "6px", fontSize: "15px", color: "rgba(247,242,234,0.75)" }} /></div>
                 </>
               ) : (
                 <div style={{

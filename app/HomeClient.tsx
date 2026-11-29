@@ -6,6 +6,7 @@ import EnquiryForm from "@/app/components/EnquiryForm";
 import { sanityThumb } from "@/app/lib/sanityImage";
 import SiteNav from "@/app/components/SiteNav";
 import ContactDetails from "@/app/components/ContactDetails";
+import { ApproxPrice } from "@/app/components/Visitor";
 
 interface Experience {
   _id: string;
@@ -148,7 +149,7 @@ function ExperienceCard({ pkg }: { pkg: Experience }) {
               fontSize: "18px",
               fontWeight: 500,
               color: "var(--gold-text)",
-            }}>From R{pkg.priceFrom?.toLocaleString()} <span style={{ fontSize: "13px", color: "var(--muted)", fontWeight: 400 }}>pp</span></div>
+            }}>From R{pkg.priceFrom?.toLocaleString()} <span style={{ fontSize: "13px", color: "var(--muted)", fontWeight: 400 }}>pp</span><ApproxPrice zar={pkg.priceFrom} /></div>
             <span style={{
               fontFamily: "var(--font-jost), sans-serif",
               fontSize: "13px",
@@ -666,7 +667,7 @@ export default function HomeClient({ oceanIslandsExperiences, luxuryCruisesExper
                         fontSize: "18px",
                         fontWeight: 500,
                         color: "var(--gold-text)",
-                      }}>R{escape.offerPrice?.toLocaleString()} <span style={{ fontSize: "12px", fontWeight: 400, color: "rgba(247,242,234,0.55)" }}>pp</span></div>
+                      }}>R{escape.offerPrice?.toLocaleString()} <span style={{ fontSize: "12px", fontWeight: 400, color: "rgba(247,242,234,0.55)" }}>pp</span><ApproxPrice zar={escape.offerPrice} /></div>
                     </div>
                     <a href="#enquire" style={{
                       fontFamily: "var(--font-jost), sans-serif",

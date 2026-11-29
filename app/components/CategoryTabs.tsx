@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { sanityThumb } from '@/app/lib/sanityImage'
+import { ApproxPrice } from "@/app/components/Visitor";
 
 interface ExperienceItem {
   _id: string
@@ -175,7 +176,7 @@ export default function CategoryTabs({
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '16px', borderTop: '0.5px solid var(--border)', marginTop: 'auto' }}>
                       <div style={{ fontFamily: 'var(--font-jost), sans-serif', fontSize: '18px', fontWeight: 500, color: 'var(--gold-text)' }}>
                         {exp.priceFrom ? (
-                          <>From R{exp.priceFrom.toLocaleString()} <span style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 400 }}>pp</span></>
+                          <>From R{exp.priceFrom.toLocaleString()} <span style={{ fontSize: '13px', color: 'var(--muted)', fontWeight: 400 }}>pp</span><ApproxPrice zar={exp.priceFrom} /></>
                         ) : (
                           'Price on request'
                         )}

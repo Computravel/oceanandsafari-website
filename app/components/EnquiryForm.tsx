@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/app/lib/supabase";
+import { useVisitor } from "@/app/components/Visitor";
+import { BUDGET_BANDS, currencyForCountry } from "@/app/lib/currency";
+import { trackEvent } from "@/app/lib/analytics";
 
 interface Props {
   experienceTitle?: string;
@@ -9,15 +12,33 @@ interface Props {
 }
 
 const TRAVELLERS = ["2 adults", "1 adult", "Family with children", "Group of 3–6", "Group of 7+"];
-// Per-person bands help consultants prioritise and prepare the right options.
-const BUDGETS = [
-  "R50,000 – R100,000 pp",
-  "R100,000 – R200,000 pp",
-  "R200,000 – R400,000 pp",
-  "R400,000+ pp",
-  "Under R50,000 pp",
-  "Flexible / please advise",
+const FLEXIBLE = "Flexible / please advise";
+
+// Markets we expect most enquiries from; anything else picks "Other".
+const COUNTRIES: [code: string, name: string][] = [
+  ["ZA", "South Africa"],
+  ["GB", "United Kingdom"],
+  ["US", "United States"],
+  ["IE", "Ireland"],
+  ["DE", "Germany"],
+  ["NL", "Netherlands"],
+  ["FR", "France"],
+  ["BE", "Belgium"],
+  ["IT", "Italy"],
+  ["ES", "Spain"],
+  ["CH", "Switzerland"],
+  ["SE", "Sweden"],
+  ["NO", "Norway"],
+  ["DK", "Denmark"],
+  ["CA", "Canada"],
+  ["AU", "Australia"],
+  ["NZ", "New Zealand"],
+  ["AE", "United Arab Emirates"],
+  ["NA", "Namibia"],
+  ["BW", "Botswana"],
+  ["OTHER", "Other country"],
 ];
+const countryName = (code: string) => COUNTRIES.find(([c]) => c === code)?.[1] || "";
 const CONTACT_PREFS = ["WhatsApp", "Phone call", "Email"];
 
 const FIRST_TOUCH_KEY = "os_first_touch";
@@ -72,6 +93,7 @@ const EMPTY = {
   destination: "",
   travelDates: "",
   travellers: "",
+  travellingFrom: "",
   budget: "",
   contactPreference: "",
   message: "",
@@ -85,6 +107,15 @@ export default function EnquiryForm({ experienceTitle, experienceUrl }: Props) {
   useEffect(() => {
     attributionRef.current = readAttribution();
   }, []);
+
+  // Default the country to the visitor's detected location until they choose.
+  const visitor = useVisitor();
+  const detected = visitor.country && countryName(visitor.country) ? visitor.country : "";
+  const fromCode = formData.travellingFrom || detected;
+  // Budget bands follow the chosen country's currency, else the visitor's.
+  const bandCurrency = fromCode && fromCode !== "OTHER" ? currencyForCountry(fromCode) : visitor.currency;
+  const budgetOptions = [...BUDGET_BANDS[bandCurrency], FLEXIBLE];
+  if (formData.budget && !budgetOptions.includes(formData.budget)) budgetOptions.unshift(formData.budget);
 
   const set = (key: keyof typeof EMPTY) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -103,6 +134,7 @@ export default function EnquiryForm({ experienceTitle, experienceUrl }: Props) {
     const details = [
       formData.travelDates && `Travel dates: ${formData.travelDates}`,
       formData.travellers && `Travellers: ${formData.travellers}`,
+      fromCode && `Travelling from: ${countryName(fromCode)}`,
       formData.budget && `Budget: ${formData.budget}`,
       formData.contactPreference && `Preferred contact: ${formData.contactPreference}`,
       attribution.referrer && `Referrer: ${attribution.referrer}`,
@@ -132,6 +164,7 @@ export default function EnquiryForm({ experienceTitle, experienceUrl }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          travellingFrom: countryName(fromCode),
           experienceUrl: experienceUrl || "",
           pageUrl: typeof window !== "undefined" ? window.location.href : "",
           ...attribution,
@@ -141,18 +174,12 @@ export default function EnquiryForm({ experienceTitle, experienceUrl }: Props) {
       console.error("Email notification failed:", emailError);
     }
 
-    // Conversion signal for GA4 / Google Ads / Meta once a tag is installed.
-    // A no-op until then.
-    try {
-      const w = window as unknown as { dataLayer?: object[] };
-      (w.dataLayer = w.dataLayer || []).push({
-        event: "generate_lead",
-        enquiry_destination: formData.destination,
-        enquiry_budget: formData.budget,
-      });
-    } catch {
-      // Ignore analytics failures; the lead is already saved.
-    }
+    // GA4 lead conversion (mark generate_lead as a Key event in GA4).
+    trackEvent("generate_lead", {
+      enquiry_destination: formData.destination,
+      enquiry_budget: formData.budget,
+      travelling_from: countryName(fromCode),
+    });
 
     setStatus("success");
     setFormData({ ...EMPTY, destination: experienceTitle || "" });
@@ -204,7 +231,7 @@ export default function EnquiryForm({ experienceTitle, experienceUrl }: Props) {
 
         <div>
           <label htmlFor="enq-phone" style={labelStyle}>Phone / WhatsApp</label>
-          <input id="enq-phone" type="tel" autoComplete="tel" placeholder="+27 ..."
+          <input id="enq-phone" type="tel" autoComplete="tel" placeholder="Including country code"
             value={formData.phone} onChange={set("phone")} style={inputStyle} />
         </div>
 
@@ -229,10 +256,24 @@ export default function EnquiryForm({ experienceTitle, experienceUrl }: Props) {
         </div>
 
         <div>
+          <label htmlFor="enq-from" style={labelStyle}>Where are you travelling from?</label>
+          <select
+            id="enq-from"
+            value={fromCode}
+            // Changing country can change the budget currency, so clear it.
+            onChange={(e) => setFormData({ ...formData, travellingFrom: e.target.value, budget: "" })}
+            style={inputStyle}
+          >
+            <option value="">Select…</option>
+            {COUNTRIES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </div>
+
+        <div>
           <label htmlFor="enq-budget" style={labelStyle}>Approximate budget</label>
           <select id="enq-budget" value={formData.budget} onChange={set("budget")} style={inputStyle}>
             <option value="">Select…</option>
-            {BUDGETS.map((b) => <option key={b}>{b}</option>)}
+            {budgetOptions.map((b) => <option key={b}>{b}</option>)}
           </select>
         </div>
 

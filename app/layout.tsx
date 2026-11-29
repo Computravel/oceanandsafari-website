@@ -4,6 +4,10 @@ import "./globals.css";
 import "./mobile.css";
 import WhatsAppButton from "@/app/components/WhatsAppButton";
 import JsonLd from "@/app/components/JsonLd";
+import { VisitorProvider } from "@/app/components/Visitor";
+import Analytics from "@/app/components/Analytics";
+import Script from "next/script";
+import { gaBootstrap } from "@/app/lib/analytics";
 import { organizationSchema, websiteSchema, SITE_URL } from "@/app/lib/jsonld";
 
 const playfair = Playfair_Display({
@@ -45,10 +49,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${playfair.variable} ${jost.variable}`}>
+        {/* Consent Mode defaults must run before gtag.js loads */}
+        <Script id="ga-bootstrap" strategy="beforeInteractive">{gaBootstrap}</Script>
         <JsonLd data={organizationSchema()} />
         <JsonLd data={websiteSchema()} />
-        {children}
+        <VisitorProvider>
+          {children}
+        </VisitorProvider>
           <WhatsAppButton />
+        <Analytics />
       </body>
     </html>
   );
